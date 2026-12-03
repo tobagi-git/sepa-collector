@@ -1,4 +1,4 @@
-## 🇺🇸 그룹 브레드스 게이트 — US (as-of 2026-12-02; 주간 스냅샷 = 0/-5/-10세션)
+## 🇺🇸 그룹 브레드스 게이트 — US (as-of 2026-12-03; 주간 스냅샷 = 0/-5/-10세션)
 
 조건: 진입 예외 = 통과율 ≥80% & 고점-5%이내 ≥50% & 2주 연속 / 보유 경고 = 통과율 2주 연속 하락 또는 ✅→2종+ 이탈
 
@@ -6,17 +6,17 @@
 |---|--:|---|---|:-:|:-:|---|
 | 정유 | 0/9 | 0% / 0% / 0% | 0% / 0% | ❌ | — | CLMT, DINO, DK, MPC, MUSA, PARR… |
 | 인력·HR | 2/4 | 50% / 60% / 75% | 0% / 0% | ❌ | 🟠 2주 하락 | MAN, RHI |
-| 교정·시니어케어 | 2/5 | 40% / 0% / 60% | 50% / 0% | ❌ | — | PACS, PNTG, SNDA |
-| 반도체·AI하드웨어 | 0/13 | 0% / 0% / 8% | 0% / 0% | ❌ | — | ADI, AMAT, AMD, ASML, AVGO, DELL… |
-| 바이오 주도군 | 5/10 | 50% / 50% / 30% | 40% / 20% | ❌ | — | ARWR, DNTH, LQDA, PRAX, RVMD |
-| 해운·탱커 | 2/12 | 17% / 0% / 0% | 0% / 0% | ❌ | — | BWLP, DAC, FRO, GSL, INSW, LPG… |
+| 교정·시니어케어 | 3/5 | 60% / 20% / 60% | 33% / 0% | ❌ | — | PNTG, SNDA |
+| 반도체·AI하드웨어 | 1/13 | 8% / 0% / 8% | 0% / 0% | ❌ | — | ADI, AMAT, AMD, ASML, AVGO, DELL… |
+| 바이오 주도군 | 5/10 | 50% / 50% / 30% | 20% / 20% | ❌ | — | ARWR, DNTH, LQDA, PRAX, RVMD |
+| 해운·탱커 | 1/12 | 8% / 17% / 0% | 0% / 0% | ❌ | 🟡 1주 하락 | BWLP, DAC, ECO, FRO, GSL, INSW… |
 | 자동차 딜러 | 1/6 | 17% / 17% / 17% | 0% / 0% | ❌ | — | KMX, LAD, OPLN, RUSHA, SAH |
-| 사이버보안 | 10/14 | 71% / 43% / 14% | 40% / 17% | ❌ | — | CHKP, CRWD, FTNT, RBRK |
-| 생명과학툴·진단·CRO | 10/17 | 59% / 41% / 41% | 60% / 71% | ❌ | — | AVTR, BIO, DHR, ILMN, IQV, RGEN… |
+| 사이버보안 | 13/14 | 93% / 57% / 36% | 62% / 12% | ◑ 1주째 | — | CHKP |
+| 생명과학툴·진단·CRO | 10/17 | 59% / 41% / 47% | 50% / 29% | ❌ | — | AVTR, BIO, DHR, ILMN, IQV, RGEN… |
 | 금광·로열티 | 0/13 | 0% / 0% / 0% | 0% / 0% | ❌ | — | AEM, ARIS, AU, AUGO, B, EGO… |
 | AI메모리 (보유) | 0/8 | 0% / 0% / 0% | 0% / 0% | ❌ | — | AMD, AVGO, INTC, MU, NVDA, SNDK… |
 | AI반도체공급망 (보유) | 0/14 | 0% / 0% / 0% | 0% / 0% | ❌ | — | ALAB, AMAT, AMD, ASML, AVGO, CDNS… |
-| AI인프라전력 (보유) | 1/10 | 10% / 0% / 0% | 0% / 0% | ❌ | — | BE, CEG, DELL, ETN, GEV, NBIS… |
+| AI인프라전력 (보유) | 1/10 | 10% / 0% / 10% | 0% / 0% | ❌ | — | BE, CEG, DELL, ETN, GEV, NBIS… |
 | 빅테크 (보유) | 1/6 | 17% / 17% / 17% | 100% / 100% | ❌ | — | AMZN, GOOGL, META, MSFT, NVDA |
 
 라벨은 기계 판정 — 진입 예외 적용·스탑 상향은 invest-decision §8 / invest-ops §4 규칙으로. 로스터·holding_groups 편집: `/home/runner/work/sepa-collector/sepa-collector/groups_us.json`
