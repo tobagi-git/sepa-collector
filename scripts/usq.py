@@ -8,14 +8,16 @@ Q4는 대개 별도 공시가 없어 FY − (Q1+Q2+Q3)로 유도한다. 판정�
 사용법: python3 usq.py <티커> [<티커2> ...]
 캐시: minervini-workspace/edgar/ (companyfacts 회사당 1회)
 """
-import sys, json, time, re
+import sys, json, time, re, os
 import urllib.request
 from pathlib import Path
 from datetime import datetime
 
 WS = Path.home() / ".claude" / "skills" / "minervini-workspace"
 CACHE = WS / "edgar"
-UA = "personal-research sepa-collector (github.com/tobagi-git/sepa-collector)"
+# SEC 공정 사용 정책상 UA에 연락처가 있어야 한다 — 연락처 없는 UA는 403 (2026-12-15 실측).
+# 값은 사용자가 셸 프로필에 직접 둔다: export SEC_USER_AGENT="personal-research <연락처>"
+UA = os.environ.get("SEC_USER_AGENT", "").strip()
 
 REV_TAGS = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues",
             "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"]
@@ -23,6 +25,9 @@ EPS_TAGS = ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"]
 
 
 def get(url):
+    if not UA:
+        # 조용한 403 대신 원인을 바로 알린다 — 캐시에 있는 종목은 이 함수까지 오지 않는다
+        raise RuntimeError("SEC_USER_AGENT 미설정 — 셸 프로필에 export SEC_USER_AGENT=\"personal-research <연락처>\" 추가 필요")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
