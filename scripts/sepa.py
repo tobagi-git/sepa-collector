@@ -1603,11 +1603,17 @@ def _earn_flags(market, ej):
     if market == "us":
         if not ej.get("rev_q") and not ej.get("eps_q"):
             return {"error": "us-gaap XBRL 없음(20-F 외국계 가능) — 원문 수동"}
-        rev = [q for q in ej.get("rev_q", []) if q.get("yoy") is not None]
-        eps = [q for q in ej.get("eps_q", []) if q.get("yoy") is not None]
+        # usq *_stale=true(최근 기말 200일+ 묵음)인 계열은 힌트에서 뺀다 — 묵은 숫자를 최신 실적으로 읽지 않게
+        rev_src = [] if ej.get("rev_stale") else ej.get("rev_q", [])
+        eps_src = [] if ej.get("eps_stale") else ej.get("eps_q", [])
+        if not rev_src and not eps_src:
+            return {"error": "XBRL 계정이 낡음(최근 기말 200일+) — 원문 수동"}
+        rev = [q for q in rev_src if q.get("yoy") is not None]
+        eps = [q for q in eps_src if q.get("yoy") is not None]
         r2 = [q["yoy"] for q in rev[-2:]]; e2 = [q["yoy"] for q in eps[-2:]]
         last_q = (rev or eps or [{}])[-1].get("end")
-        eps_pos = bool(eps) and eps[-1].get("val", 0) > 0
+        # 흑자 여부는 최신 분기로 본다 — yoy가 있는 분기만 보면 흑자 전환 직후(전년 적자라 yoy 없음)를 놓친다(ETON 2026-12-15)
+        eps_pos = bool(eps_src) and (eps_src[-1].get("val") or 0) > 0
     else:
         qs = [q for q in ej.get("quarters", [])]
         r2 = [q["rev_yoy"] for q in qs[-2:] if q.get("rev_yoy") is not None]

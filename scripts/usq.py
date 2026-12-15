@@ -59,30 +59,54 @@ def dur(e):
         return -1
 
 
-def series(gaap, tags, unit_pref):
-    """분기(60~120일) + 연간(330~380일) 엔트리. 같은 (end,기간구분) 중 최신 제출본."""
+def _tag_series(gaap, tag, unit_pref):
+    """한 태그의 분기(60~120일)·연간(330~380일) 엔트리. 같은 end 중 최신 제출본."""
     qs, fys = {}, {}
-    for tag in tags:
-        if tag not in gaap:
+    if tag not in gaap:
+        return qs, fys
+    units = gaap[tag]["units"]
+    unit = next((u for u in unit_pref if u in units), None)
+    if not unit:
+        return qs, fys
+    for e in units[unit]:
+        d = dur(e)
+        v, end, filed = e.get("val"), e.get("end"), e.get("filed", "")
+        if v is None or not end:
             continue
-        units = gaap[tag]["units"]
-        unit = next((u for u in unit_pref if u in units), None)
-        if not unit:
+        if 60 <= d <= 120:
+            if end not in qs or filed > qs[end][1]:
+                qs[end] = (v, filed)
+        elif 330 <= d <= 380:
+            if end not in fys or filed > fys[end][1]:
+                fys[end] = (v, filed)
+    return qs, fys
+
+
+def series(gaap, tags, unit_pref):
+    """태그 하나만 쓴다(태그 혼용 방지). 고르는 기준은 '가장 최근 기말까지 데이터가 있는 태그',
+    동률이면 tags 순서가 앞선 것. (2026-12-15 수정: 예전엔 '데이터가 있는 첫 태그'를 골라
+    회사가 계정을 바꾼 경우 — SGRY는 2018년 Revenues에서 멈춤 — 수년 묵은 숫자를 최신처럼 냈다.)
+    반환: (분기 dict, 연간 dict, 고른 태그, 최근 기말)"""
+    best = None
+    for i, tag in enumerate(tags):
+        qs, fys = _tag_series(gaap, tag, unit_pref)
+        if not (qs or fys):
             continue
-        for e in units[unit]:
-            d = dur(e)
-            v, end, filed = e.get("val"), e.get("end"), e.get("filed", "")
-            if v is None or not end:
-                continue
-            if 60 <= d <= 120:
-                if end not in qs or filed > qs[end][1]:
-                    qs[end] = (v, filed)
-            elif 330 <= d <= 380:
-                if end not in fys or filed > fys[end][1]:
-                    fys[end] = (v, filed)
-        if qs or fys:
-            break  # 첫 번째로 데이터가 있는 태그만 (태그 혼용 방지)
-    return {k: v[0] for k, v in qs.items()}, {k: v[0] for k, v in fys.items()}
+        last = max(list(qs) + list(fys))
+        if best is None or last > best[0]:  # 엄격히 더 최신일 때만 교체 → 동률은 앞 순서 유지
+            best = (last, i, tag, qs, fys)
+    if best is None:
+        return {}, {}, None, None
+    last, _, tag, qs, fys = best
+    return {k: v[0] for k, v in qs.items()}, {k: v[0] for k, v in fys.items()}, tag, last
+
+
+def stale_flag(last_end, max_days=200):
+    """고른 태그의 최근 기말이 오늘보다 max_days 넘게 묵었으면 True — 실적 공시가 끊겼거나
+    회사가 아예 다른(목록 밖) 계정을 쓴다는 뜻이라 수치를 최신으로 읽으면 안 된다."""
+    if not last_end:
+        return None
+    return (datetime.now() - datetime.strptime(last_end, "%Y-%m-%d")).days > max_days
 
 
 def build_quarters(qs, fys):
@@ -125,11 +149,16 @@ def main():
         except Exception as e:
             print(json.dumps({"ticker": t, "error": str(e)[:100]}))
             continue
-        rev = yoy_pairs(build_quarters(*series(gaap, REV_TAGS, ["USD"])))[-6:]
-        eps = yoy_pairs(build_quarters(*series(gaap, EPS_TAGS, ["USD/shares"])))[-6:]
+        rq, rf, rev_tag, rev_last = series(gaap, REV_TAGS, ["USD"])
+        eq, ef, eps_tag, eps_last = series(gaap, EPS_TAGS, ["USD/shares"])
+        rev = yoy_pairs(build_quarters(rq, rf))[-6:]
+        eps = yoy_pairs(build_quarters(eq, ef))[-6:]
         print(json.dumps({"ticker": t, "name": name,
                           "rev_q": rev, "eps_q": eps,
-                          "note": "rev 단위 USD. Q4는 FY−3분기 유도. YoY는 전년 동기 양수일 때만."},
+                          "rev_tag": rev_tag, "eps_tag": eps_tag,
+                          "rev_stale": stale_flag(rev_last), "eps_stale": stale_flag(eps_last),
+                          "note": "rev 단위 USD. Q4는 FY−3분기 유도. YoY는 전년 동기 양수일 때만. "
+                                  "*_stale=true면 최근 기말이 200일 넘게 묵음 — 최신 실적으로 읽지 말 것."},
                          ensure_ascii=False))
 
 
